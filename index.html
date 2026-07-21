@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HackerVibecode - AI Website Builder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #0a0a0a;
+            color: #00ff00;
+        }
+        .container {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid #00ff00;
+        }
+        h1 {
+            color: #00ff00;
+            text-align: center;
+        }
+        textarea {
+            width: 100%;
+            padding: 10px;
+            background: #2a2a2a;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        button {
+            background: #00ff00;
+            color: #0a0a0a;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover {
+            background: #00cc00;
+        }
+        #output {
+            margin-top: 20px;
+            padding: 20px;
+            background: #2a2a2a;
+            border-radius: 5px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔥 HackerVibecode</h1>
+        <h3 style="text-align:center; color:#00ff00;">AI Website Builder</h3>
+        
+        <label for="language">🌍 Select Language:</label>
+        <select id="language" style="width:100%; padding:10px; margin:10px 0; background:#2a2a2a; color:#00ff00; border:1px solid #00ff00;">
+            <option value="English">English</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Urdu">Urdu</option>
+            <option value="Spanish">Spanish</option>
+        </select>
+        
+        <label for="prompt">💭 Describe Your Website:</label>
+        <textarea id="prompt" rows="4" placeholder="Example: Ek gaming website with neon effects and dark theme..."></textarea>
+        
+        <button onclick="generateWebsite()">🚀 Generate Website</button>
+        
+        <div id="output">
+            <h4>✨ Your AI-Generated Website:</h4>
+            <div id="website-preview" style="background:#0a0a0a; padding:20px; border-radius:5px; min-height:100px;"></div>
+            <br>
+            <button onclick="downloadHTML()" style="background:#0066ff; color:white;">⬇️ Download HTML</button>
+        </div>
+    </div>
+
+    <script>
+        async function generateWebsite() {
+            const prompt = document.getElementById('prompt').value;
+            const language = document.getElementById('language').value;
+            const output = document.getElementById('output');
+            const preview = document.getElementById('website-preview');
+            
+            if (!prompt) {
+                alert('Please describe your website!');
+                return;
+            }
+            
+            preview.innerHTML = '⏳ Generating website with AI... Please wait...';
+            output.style.display = 'block';
+            
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt, language })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    preview.innerHTML = data.html;
+                } else {
+                    preview.innerHTML = '❌ Error: ' + data.error;
+                }
+            } catch (error) {
+                preview.innerHTML = '❌ Network Error: ' + error.message;
+            }
+        }
+        
+        function downloadHTML() {
+            const preview = document.getElementById('website-preview');
+            const html = preview.innerHTML;
+            const blob = new Blob([html], {type: 'text/html'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'hackervibecode-website.html';
+            a.click();
+        }
+    </script>
+</body>
+</html>
